@@ -1,0 +1,111 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: inferencemodels.inference.dormlab.dev
+spec:
+  group: inference.dormlab.dev
+  names:
+    categories: []
+    kind: InferenceModel
+    plural: inferencemodels
+    shortNames:
+    - im
+    singular: inferencemodel
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .spec.hfId
+      name: Model
+      type: string
+    - jsonPath: .spec.replicas
+      name: Replicas
+      type: integer
+    - jsonPath: .status.readyReplicas
+      name: Ready
+      type: integer
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: Auto-generated derived type for InferenceModelSpec via `CustomResource`
+        properties:
+          spec:
+            description: |-
+              `inference.dormlab.dev/v1alpha1/InferenceModel`
+
+              A model the cluster wants to serve. The reconciler picks compatible `InferenceHost`s, instructs them to load the model via the admin API, and exposes the result as a Kubernetes `Service` named after the `InferenceModel`.
+            properties:
+              hfId:
+                description: HuggingFace model id, e.g. `mlx-community/Qwen2.5-3B-Instruct-4bit`. Passed to the daemon's `/admin/models` POST as the `id` field.
+                type: string
+              hostSelector:
+                additionalProperties:
+                  type: string
+                default: {}
+                description: Match `InferenceHost.spec.labels`. Empty = any host.
+                type: object
+              replicas:
+                default: 1
+                description: Desired number of hosts running this model. The reconciler will attempt to converge by loading on additional hosts (or unloading) to match. Defaults to 1.
+                format: int32
+                type: integer
+              resourceHints:
+                description: Placement hints. The operator skips hosts whose live free RAM is below `min_ram_gib`.
+                nullable: true
+                properties:
+                  minRamGib:
+                    format: uint32
+                    minimum: 0.0
+                    nullable: true
+                    type: integer
+                type: object
+            required:
+            - hfId
+            type: object
+          status:
+            nullable: true
+            properties:
+              endpoints:
+                default: []
+                description: Per-host status. Indexed by `InferenceHost` name.
+                items:
+                  properties:
+                    error:
+                      nullable: true
+                      type: string
+                    host:
+                      type: string
+                    ready:
+                      type: boolean
+                    url:
+                      type: string
+                  required:
+                  - host
+                  - ready
+                  - url
+                  type: object
+                type: array
+              lastError:
+                description: Last reconcile error (if any).
+                nullable: true
+                type: string
+              phase:
+                description: 'Top-level human-readable phase. One of: Pending, Progressing, Ready, Degraded.'
+                nullable: true
+                type: string
+              readyReplicas:
+                default: 0
+                description: Number of hosts currently serving this model and reachable.
+                format: int32
+                type: integer
+            type: object
+        required:
+        - spec
+        title: InferenceModel
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

@@ -1,0 +1,13 @@
+apiVersion: inference.dormlab.dev/v1alpha1
+kind: InferenceHost
+metadata:
+  name: amelia
+  namespace: inferenced
+spec:
+  endpoint: http://100.102.119.75:11434
+  labels:
+    mini: amelia
+    gpu-family: m4
+  capacity:
+    ramGib: 16
+    gpuFamily: Apple M4

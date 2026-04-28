@@ -1,0 +1,12 @@
+apiVersion: inference.dormlab.dev/v1alpha1
+kind: InferenceModel
+metadata:
+  name: qwen-3b
+  namespace: inferenced
+spec:
+  hfId: mlx-community/Qwen2.5-3B-Instruct-4bit
+  replicas: 2
+  hostSelector:
+    gpu-family: m4
+  resourceHints:
+    minRamGiB: 4

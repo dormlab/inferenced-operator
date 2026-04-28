@@ -1,0 +1,20 @@
+apiVersion: v2
+name: inferenced-operator
+description: |
+  Kubernetes operator that orchestrates fleets of inferenced daemons
+  on Apple Silicon hosts via the InferenceHost and InferenceModel CRDs.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/dormlab/inferenced-operator
+sources:
+  - https://github.com/dormlab/inferenced-operator
+  - https://github.com/dormlab/inferenced
+maintainers:
+  - name: DormLab
+keywords:
+  - kubernetes
+  - operator
+  - mlx
+  - inference
+  - llm

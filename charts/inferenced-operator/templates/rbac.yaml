@@ -1,0 +1,40 @@
+{{- if .Values.rbac.create -}}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "inferenced-operator.fullname" . }}
+  labels: {{- include "inferenced-operator.labels" . | nindent 4 }}
+rules:
+  # Our CRDs.
+  - apiGroups: ["inference.dormlab.dev"]
+    resources: ["inferencehosts", "inferencemodels"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["inference.dormlab.dev"]
+    resources: ["inferencehosts/status", "inferencemodels/status"]
+    verbs: ["get", "patch", "update"]
+  # Service + EndpointSlice for routing.
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["get", "list", "watch", "create", "patch", "update"]
+  - apiGroups: ["discovery.k8s.io"]
+    resources: ["endpointslices"]
+    verbs: ["get", "list", "watch", "create", "patch", "update", "delete"]
+  # Events for surfacing reconcile state.
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "inferenced-operator.fullname" . }}
+  labels: {{- include "inferenced-operator.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "inferenced-operator.fullname" . }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "inferenced-operator.serviceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+{{- end }}

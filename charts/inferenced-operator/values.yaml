@@ -1,0 +1,51 @@
+# Default values for inferenced-operator.
+
+image:
+  repository: ghcr.io/dormlab/inferenced-operator
+  tag: ""           # defaults to .Chart.AppVersion
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+# The operator runs reconcile loops; one replica is correct (kube-rs leader
+# election may be added later for HA). Don't bump this without enabling LE.
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+# Install CRDs from the chart. Disable if you manage CRDs out of band.
+installCRDs: true
+
+# Restrict the operator to particular namespaces (empty = cluster-wide).
+watchNamespaces: []
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+rbac:
+  # Cluster-scoped permissions are required because InferenceHost and
+  # InferenceModel are namespaced CRDs that the operator may need to
+  # read across all namespaces.
+  create: true
+
+podAnnotations: {}
+podLabels: {}
+
+securityContext:
+  runAsNonRoot: true
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+logLevel: info

@@ -1,0 +1,89 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: inferencehosts.inference.dormlab.dev
+spec:
+  group: inference.dormlab.dev
+  names:
+    categories: []
+    kind: InferenceHost
+    plural: inferencehosts
+    shortNames:
+    - ih
+    singular: inferencehost
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns: []
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: Auto-generated derived type for InferenceHostSpec via `CustomResource`
+        properties:
+          spec:
+            description: |-
+              `inference.dormlab.dev/v1alpha1/InferenceHost`
+
+              One per `inferenced` daemon in the fleet. The reconciler uses the `endpoint` to call the daemon's admin API, and matches against the selector labels in `InferenceModel`.
+            properties:
+              capacity:
+                description: Optional capacity hints. Used for placement decisions; the operator also queries the daemon's `/admin/info` for live values.
+                nullable: true
+                properties:
+                  gpuFamily:
+                    description: SoC marketing name (e.g. "Apple M4 Pro").
+                    nullable: true
+                    type: string
+                  ramGib:
+                    description: Total physical memory, GiB.
+                    format: uint32
+                    minimum: 0.0
+                    type: integer
+                required:
+                - ramGib
+                type: object
+              endpoint:
+                description: HTTP base URL of the inferenced daemon (e.g. `http://100.72.133.26:11434`).
+                type: string
+              labels:
+                additionalProperties:
+                  type: string
+                default: {}
+                description: 'Labels used by `InferenceModel.spec.hostSelector` to target this host. Common keys: `mini`, `region`, `gpu-family`.'
+                type: object
+            required:
+            - endpoint
+            type: object
+          status:
+            nullable: true
+            properties:
+              currentModel:
+                description: Currently loaded model id (empty if none).
+                nullable: true
+                type: string
+              freeRamGib:
+                description: Free RAM at last probe, GiB.
+                format: uint32
+                minimum: 0.0
+                nullable: true
+                type: integer
+              lastError:
+                description: Last reconcile error (if any).
+                nullable: true
+                type: string
+              lastObserved:
+                description: Last time the operator successfully reconciled this host. RFC3339.
+                nullable: true
+                type: string
+              reachable:
+                default: false
+                description: '`true` once `/admin/info` has been reached at least once.'
+                type: boolean
+            type: object
+        required:
+        - spec
+        title: InferenceHost
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
